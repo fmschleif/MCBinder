@@ -1,11 +1,12 @@
-# Abschliessender Test an der echten 1050
+# Hardware einrichten und pruefen
 
 Benoetigt: Lotharek 10502PC/SIO2PC-USB, 1050, bekannte lesbare SD-Diskette,
 optional ED und eine entbehrliche Diskette fuer Schreib-/Formatierungstests.
 Die Hardwareabdeckung ist in [TESTING.md](TESTING.md) beschrieben.
 
-1. Aktive Druckauftraege beenden. `sudo systemctl stop atari1029pd-ipp`.
-   Drucker vom Adapter trennen. 1050 direkt anschliessen und einschalten.
+1. 1050 direkt an den Adapter anschliessen und einschalten.
+   Wird derselbe Adapter auch mit Atari1029PD verwendet, zuerst Druckauftraege
+   beenden und `sudo systemctl stop atari1029pd-ipp` ausfuehren.
    Keinen Atari/FujiNet/anderen SIO-Host anschliessen. Laufwerksnummer beachten.
 2. `./mcbinder devices` prueft nur sysfs. Genau ein Adapter muss passen.
    Bei mehreren Adaptern `--serial SERIENNUMMER` angeben.
@@ -35,6 +36,7 @@ die Rechte fuer das USB-Geraet und `/dev/ttyUSB…` einrichten. Die
 FTDI-Umschaltung benoetigt USB-Rohzugriff, der Datenkanal TTY-Zugriff.
 Keine setuid-Binaerdatei und kein pauschales `chmod 666 /dev/…` verwenden.
 
-Nach dem Test Adapter wieder zum Drucker umstecken, USB neu verbinden und
+Beim Wechsel zu einem Drucker mit Atari1029PD den Adapter umstecken, USB neu
+verbinden und
 `sudo systemctl start atari1029pd-ipp` nur ausfuehren, wenn keine unerwuenschten
 Druckauftraege warten. MCBinder startet oder stoppt den Druckdienst nicht selbst.

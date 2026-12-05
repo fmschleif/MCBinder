@@ -7,8 +7,7 @@ python3 tools/install_mc_menu.py --install --mountpoint /tmp/mcbinder-mnt --driv
 ```
 
 Das ergaenzt `~/.config/mc/menu` und legt eine private Konfiguration unter
-`~/.config/mcbinder/mc.json` an. Andere Menueeintraege, insbesondere JoyMC,
-bleiben erhalten. Die bisherigen Dateien werden lokal gesichert. Root ist
+`~/.config/mcbinder/mc.json` an. Bestehende Menueeintraege bleiben erhalten. Die bisherigen Dateien werden lokal gesichert. Root ist
 nicht erforderlich, und der Installer startet keinen Mount oder Diskettenzugriff.
 Fuer den automatischen Panelwechsel ergaenzt der Installer ausserdem einen
 markierten Block in `~/.bashrc`. Dieser aktiviert sich ausschliesslich in der

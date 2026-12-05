@@ -1,8 +1,7 @@
 # Building and testing
 
-The direct Linux connection does not require an Atari XEX on real hardware.
-All XEX sources used for emulator/reference tests are included, with no external
-assembly includes. Build with ATASM 1.30:
+All assembler sources for emulator and 6502 regression tests are included,
+with no external assembly includes. Build with ATASM 1.30:
 
 ```sh
 make xex
@@ -19,11 +18,6 @@ source checkout. Put `atasm` on PATH, or pass `ATASM=/path/to/atasm` to make.
 | atari_write_sector.xex | Reference writer used by 6502 regression tests |
 | atari_read_sector_rle.xex | Reference reader with RLE payload support |
 | atari_write_sector_rle.xex | Reference writer with RLE payload support |
-
-The reference reader/writer programs use the Joybridge connection, not the
-Lotharek direct connection. Do not load them on a real Atari to use MCBinder.
-They and the matching compatibility modules support the included regression
-tests; they are not a second production connection mode.
 
 ## Automated tests
 

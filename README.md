@@ -4,8 +4,7 @@ Atari-1050-Disketten direkt unter Linux im **Midnight Commander** verwenden:
 
 **Notebook → USB → Lotharek 10502PC/SIO2PC-USB → Atari 1050**
 
-Ein Atari-Computer, Joystick-Kabel und ein Atari-XEX sind fuer diesen Anschlussweg
-nicht erforderlich. MCBinder bietet FUSE-Dateizugriff, ATR-Sicherung und Vergleich,
+MCBinder bietet FUSE-Dateizugriff, ATR-Sicherung und Vergleich,
 Rueckschreiben sowie Quick-/Vollformatierung. Der Standard ist **nur lesen**.
 
 Unterstuetzt: normale 1050 mit 720 × 128 Byte (SD) oder 1040 × 128 Byte (ED),
@@ -13,12 +12,7 @@ DOS-2-kompatible und ausgewaehlte MyDOS-Dateisysteme. Unbekannte oder nicht
 schreibbar unterstuetzte Dateisysteme werden abgewiesen bzw. lesend behandelt.
 DD, kopiergeschuetzte Originale und Flux-/Timingabbilder sind nicht enthalten.
 
-**Geprueft:** automatische Tests, echte FUSE-/MC-Tests und Altirra-Tests
-fuer SD/ED bestanden. An einer echten 1050 mit Lotharek wurden SD-Status,
-DOS-Initialisierung ohne Vollformatierung, kleine Dateioperationen mit Ruecklesen
-und ein lesender FUSE-Mount erfolgreich geprueft. Physische ED und mechanische
-Vollformatierung bleiben gesonderte Hardwaretests. Siehe
-[Bauen und Tests](docs/TESTING.md) und [Hardwaretest](docs/HARDWARETEST.md).
+[Bauen und Tests](docs/TESTING.md) · [Hardware einrichten](docs/HARDWARETEST.md)
 
 ## Installation
 
@@ -26,7 +20,6 @@ Vollformatierung bleiben gesonderte Hardwaretests. Siehe
 git clone https://github.com/fmschleif/MCBinder.git
 cd MCBinder
 ```
-
 
 ```sh
 sudo apt install build-essential pkg-config libusb-1.0-0-dev libftdi1-2 \
@@ -71,7 +64,7 @@ veraendern im Abbildmodus ausschliesslich die angegebene ATR-Datei.
 Alternativ `mount` statt `mc` verwenden und den MC in einem zweiten Terminal
 oeffnen. Aushaengen: `fusermount -u /tmp/mcbinder-mnt`.
 
-## Echte 1050
+## Laufwerk anschliessen
 
 Zuerst den [Hardwaretest](docs/HARDWARETEST.md) durchfuehren. Nur Laufwerk und
 Lotharek verbinden; Atari/FujiNet und weitere SIO-Hosts bleiben abgetrennt.
