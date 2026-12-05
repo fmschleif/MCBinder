@@ -1,55 +1,76 @@
 # MCBinder
 
-Atari-1050-Disketten direkt unter Linux im **Midnight Commander** verwenden:
+**English** · [Deutsch](README.de.md)
 
-**Notebook → USB → Lotharek 10502PC/SIO2PC-USB → Atari 1050**
+Access Atari 1050 disks directly from Linux in **Midnight Commander**:
 
-MCBinder bietet FUSE-Dateizugriff, ATR-Sicherung und Vergleich,
-Rueckschreiben sowie Quick-/Vollformatierung. Der Standard ist **nur lesen**.
+**Laptop → USB → Lotharek 10502PC/SIO2PC-USB → Atari 1050**
 
-Unterstuetzt: normale 1050 mit 720 × 128 Byte (SD) oder 1040 × 128 Byte (ED),
-DOS-2-kompatible und ausgewaehlte MyDOS-Dateisysteme. Unbekannte oder nicht
-schreibbar unterstuetzte Dateisysteme werden abgewiesen bzw. lesend behandelt.
-DD, kopiergeschuetzte Originale und Flux-/Timingabbilder sind nicht enthalten.
+MCBinder provides FUSE file access, ATR backup and comparison, image restore,
+and quick/full formatting. File access is **read-only by default**.
 
-[Bauen und Tests](docs/TESTING.md) · [Hardware einrichten](docs/HARDWARETEST.md)
+Supported: standard 1050 drives with 720 × 128-byte sectors (SD) or
+1040 × 128-byte sectors (ED), DOS 2-compatible filesystems and selected MyDOS
+layouts. Unsupported layouts are rejected or restricted to read-only access.
+Double density, copy-protected originals and flux/timing images are outside
+this project's scope.
+
+[Building and testing](docs/TESTING.md) · [Deutsche Installationsanleitung](README.de.md)
 
 ## Installation
 
 ```sh
 git clone https://github.com/fmschleif/MCBinder.git
 cd MCBinder
-```
-
-```sh
 sudo apt install build-essential pkg-config libusb-1.0-0-dev libftdi1-2 \
   python3-serial libfuse2t64 fuse3 mc whiptail
 make
 ./mcbinder --help
 ```
 
-Optional: `python3 tools/install.py --install` legt nur einen Benutzer-Launcher
-unter `~/.local/bin/mcbinder` an. Der Projektordner muss danach erhalten bleiben.
-Keine Dienste oder MC-Einstellungen werden automatisch geaendert.
-Die Paketnamen oben gelten fuer Ubuntu 24.04; auf aelteren Systemen heisst
-`libfuse2t64` gegebenenfalls `libfuse2`. Fuer Entwicklertests wird zusaetzlich
-py65 aus `requirements-dev.txt` benoetigt.
+These package names apply to Ubuntu 24.04. Older distributions may provide
+`libfuse2` instead of `libfuse2t64`. The bundled fusepy binding requires
+`libfuse.so.2` and a working `fusermount` helper; FUSE 3 alone is insufficient.
 
-FUSE benoetigt hier `libfuse.so.2` und einen funktionierenden `fusermount`-
-Helfer; FUSE 3 allein reicht fuer die mitgelieferte fusepy-Bindung nicht aus.
+Optionally run `python3 tools/install.py --install` to create a user launcher
+at `~/.local/bin/mcbinder`. Keep the project directory in place afterwards.
+This launcher installer does not configure services or Midnight Commander.
 
-## F2-Menue in Midnight Commander
+## Midnight Commander F2 menu
 
 ```sh
 python3 tools/install_mc_menu.py --install --mountpoint /tmp/mcbinder-mnt --drive 1
 ```
 
-Ergaenzt Laufwerk mounten/aushaengen, ATR-Sicherung, Vergleich,
-Rueckschreiben und Quick-/Vollformatierung. Bestehende Menueeintraege bleiben
-erhalten. MC danach einmal neu starten: Mounten oeffnet das aktive Panel
-(Bash-Untershell erforderlich). [Bedienung und Entfernen](docs/MC_F2.md).
+This adds mount/unmount, ATR backup, comparison, restore, formatting, drive
+status and copy cancellation. Existing menu entries are preserved. Menu labels
+and dialogs are currently in German.
 
-## Ohne Hardware ausprobieren
+**Restart MC once after installation.** The installer adds a scoped Bash hook
+to `~/.bashrc` so mounting opens the disk in the active left or right panel.
+Automatic panel navigation requires MC's Bash subshell, for example
+`SHELL=/bin/bash mc`. Without it, use `cd /tmp/mcbinder-mnt` in MC.
+
+- **Mount:** choose D1–D8, then read-only or read/write access. Reopening the
+  current drive displays its directory. To switch drives, close copies/editors
+  and activate the laptop panel first so the previous mount can be released.
+- **Compare/restore ATR:** place the cursor on the desired `.atr` in the active
+  laptop panel, then select the F2 action. No path entry is needed. The file
+  under the cursor is used, rather than a batch of tagged files.
+- **Restore/format:** confirm the target by typing its name, such as `D1`.
+- **Unmount:** close copies/editors and activate the laptop panel first.
+
+Menu shortcut letters are assigned from those still available in your existing
+menu. To remove the integration:
+
+```sh
+python3 tools/install_mc_menu.py --remove --install
+```
+
+This removes MCBinder's menu block and Bash hook. Private configuration and
+backups are retained. [Detailed German menu guide](docs/MC_F2.md).
+
+## Try without hardware
 
 ```sh
 python3 tools/create_demo.py /tmp/mcbinder-demo.atr
@@ -58,19 +79,19 @@ mkdir -p /tmp/mcbinder-mnt
 ./mcbinder mc /tmp/mcbinder-mnt --image /tmp/mcbinder-demo.atr
 ```
 
-`mc` startet einen eigenen Mount, oeffnet MC und haengt den Mount nach dem
-Beenden von MC wieder aus. Mit `--write` sind Dateioperationen erlaubt; sie
-veraendern im Abbildmodus ausschliesslich die angegebene ATR-Datei.
-Alternativ `mount` statt `mc` verwenden und den MC in einem zweiten Terminal
-oeffnen. Aushaengen: `fusermount -u /tmp/mcbinder-mnt`.
+The `mc` command mounts the disk, opens MC and unmounts its own session when MC
+exits. Add `--write` to allow file changes. In image mode, only the specified
+ATR is modified. Use `mount` instead of `mc` to mount separately and open MC
+in another terminal. Unmount with `fusermount -u /tmp/mcbinder-mnt`.
 
-## Laufwerk anschliessen
+## Connect a drive
 
-Zuerst den [Hardwaretest](docs/HARDWARETEST.md) durchfuehren. Nur Laufwerk und
-Lotharek verbinden; Atari/FujiNet und weitere SIO-Hosts bleiben abgetrennt.
-Den Drucker-IPP-Dienst vorher stoppen, falls er denselben Adapter verwendet.
+Connect the 1050 directly to the Lotharek adapter and power it on. Disconnect
+other SIO hosts, including Atari computers and FujiNet. If a printer IPP service
+uses the same adapter, stop it before disk access:
 
 ```sh
+sudo systemctl stop atari1029pd-ipp  # only if installed and using this adapter
 ./mcbinder devices
 ./mcbinder status --drive 1 --execute
 ./mcbinder ls --drive 1 --execute
@@ -78,68 +99,78 @@ mkdir -p /tmp/mcbinder-mnt
 ./mcbinder mc /tmp/mcbinder-mnt --drive 1 --execute
 ```
 
-Nach erfolgreichem Lesetest erlaubt `--write` das Kopieren **auf** die Diskette.
-Vor einem Diskettenwechsel aushaengen und Kopien/Editoren schliessen. Nach
-einem SIO-Fehler muss die Sitzung neu geoeffnet werden; nach Schreibfehlern
-zusaetzlich Journal und Diskette pruefen. Keine automatische Wiederholung.
+The adapter needs both USB access for mode switching and TTY access for SIO
+transfers. An existing Atari1029PD installation can supply the same adapter
+permissions and shared lock. See the [German hardware guide](docs/HARDWARETEST.md)
+for access troubleshooting and a test procedure.
 
-## Ganze Disketten
+After a successful read test, add `--write` to copy files **onto** the disk.
+Unmount before changing disks. A SIO error stops the session; reopen it
+explicitly. After a write error, inspect the journal and disk. Commands are
+never retried automatically.
 
-Den Dateimount vorher aushaengen. Ausgabedateien werden nicht ueberschrieben.
+## Whole-disk operations
+
+Unmount file access first. Backup output files are not overwritten.
 
 ```sh
 ./mcbinder backup backup.atr --density sd --drive 1 --execute
 ./mcbinder verify backup.atr --drive 1 --execute
-# Veraendert die eingelegte Diskette; nur mit entbehrlicher Testdiskette:
+# The following commands overwrite the inserted disk:
 ./mcbinder restore backup.atr --drive 1 --erase D1 --execute
 ./mcbinder format --density ed --drive 1 --erase D1 --execute
 ```
 
-`restore --format` formatiert vor dem Rueckschreiben.
-`format --quick` initialisiert nur die DOS-Metadaten einer bereits passend
-formatierten Diskette. Vollformatierung initialisiert und prueft das ganze Abbild.
-Es entsteht eine leere Datendiskette ohne bootfaehiges DOS.
-Alle Befehle funktionieren mit `--image DATEI.atr` auch ohne USB.
-Ohne `--execute` und ohne `--image` wird nur der Plan angezeigt.
-
-**Quick-Format fuer eine bereits passende SD-Diskette:**
+`restore --format` physically formats before writing the image. `format --quick`
+only initializes DOS metadata on an already formatted disk of matching density:
 
 ```sh
 ./mcbinder format --density sd --quick --drive 1 --erase D1 --execute
 ```
 
-ATR-Abbilder werden sektorweise zurueckgeschrieben. Ein normales Kopieren
-einer ATR-Datei im MC-Panel legt dagegen nur eine Datei im DOS-Dateisystem an.
-Restore beschreibt das gesamte Medium. Standardmaessig erfolgt **kein
-zusaetzliches Ruecklesen durch den PC**, um die Laufzeit und Belastung des alten
-Laufwerks zu reduzieren. Die 1050-Schreibpruefung (SIO `$57`, Write with Verify),
-SIO-Pruefsummen und Fehlerabbruch bleiben aktiv. Fuer zusaetzliches sektorweises
-Ruecklesen plus abschliessenden Gesamtvergleich `--readback` angeben:
+Full formatting initializes and checks the entire image. Formatting creates
+an empty data disk without bootable DOS.
+
+Restore writes the ATR sector by sector. Copying an ATR using MC's regular
+file-copy command instead stores it as a file in the disk's DOS filesystem.
+
+**Additional PC readback is off by default for ATR restore**, reducing drive
+runtime and wear. The 1050's own write-with-verify command (SIO `$57`), SIO
+checksums and fail-stop error handling remain active. To add immediate sector
+readback and a final whole-disk comparison:
 
 ```sh
 ./mcbinder restore backup.atr --drive 1 --erase D1 --execute --readback
 ```
 
-Im F2-Dialog heisst die Auswahl **Zusaetzlicher Ruecklesetest**, Standard **Nein**.
-Ein spaeterer Vergleich ist separat mit `verify` bzw. F2 → ATR vergleichen moeglich.
-Diese Option betrifft ATR-Restore; FUSE-Dateioperationen und Formatierung behalten
-ihre bisherigen Pruefungen.
+The F2 dialog calls this **Zusaetzlicher Ruecklesetest**, default **Nein**.
+You can also compare later using `verify` or the F2 comparison action. This
+option applies to ATR restore; FUSE file operations and formatting retain their
+own checks.
 
-Weitere Optionen: `--serial`, `--device`, `--early-inverted-rts`, `--log`.
-Laufwerksnummern D1 bis D8 werden unterstuetzt. SD/ED muss beim Backup explizit
-angegeben werden; eine abweichende Laufwerksdichte wird abgewiesen.
+All operations also work offline with `--image FILE.atr`. Without `--execute`
+or `--image`, commands only display a plan and do not access USB. Other options
+include `--serial`, `--device`, `--early-inverted-rts` and `--log`.
+Drive addresses D1–D8 are supported. Backup requires an explicit SD/ED density;
+a mismatch with the inserted disk is rejected.
 
-## Entwicklung
+## Development and testing
+
+Install ATASM and the Python dependencies as described in
+[Building and testing](docs/TESTING.md), then run:
 
 ```sh
-make test PYTHON=/usr/bin/python3
+make check PYTHON=/usr/bin/python3
 /usr/bin/python3 tools/test_mount.py
 /usr/bin/python3 tools/test_mc.py
-/usr/bin/python3 tools/test_altirra.py --altirra /pfad/Altirra64.exe --density sd
-/usr/bin/python3 tools/test_altirra.py --altirra /pfad/Altirra64.exe --density ed
+/usr/bin/python3 tools/test_mc_menu.py
+/usr/bin/python3 tools/test_altirra.py --altirra /path/to/Altirra64.exe --density sd
+/usr/bin/python3 tools/test_altirra.py --altirra /path/to/Altirra64.exe --density ed
 ```
 
-Fuer Assembler-Referenztests sind ATASM und py65 erforderlich. Die Altirra-Tests
-benoetigen Wine und Altirra (Pfad mit `--altirra` angeben). Sie starten einen
-eigenen Wine-Prefix und veraendern keine vorhandene Emulator-Sitzung.
-[Architektur](docs/ARCHITECTURE.md) · [Lizenzen/Herkunft](PROVENANCE.md).
+Assembler regression tests require ATASM and py65. Altirra tests require Wine
+and Altirra; they use an isolated Wine prefix. Emulator coverage does not
+establish physical USB timing or drive reliability. Hardware test coverage
+and remaining limitations are documented in [TESTING.md](docs/TESTING.md).
+
+[Architecture (German)](docs/ARCHITECTURE.md) · [License and public sources](PROVENANCE.md)
