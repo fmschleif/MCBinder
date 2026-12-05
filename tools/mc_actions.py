@@ -100,16 +100,34 @@ def local_path(value,point):
     return path
 
 
+def request_navigation(point):
+    pid=os.environ.get('MCBINDER_MC_NAV_PID','')
+    if not pid.isdigit():
+        print('Panelwechsel: MC nach Installation der Bash-Anbindung neu starten.\nManuell: cd '+shlex.quote(str(point)))
+        return
+    directory=Path(os.environ.get('XDG_RUNTIME_DIR','/tmp'))/f'mcbinder-nav-{os.getuid()}'
+    directory.mkdir(mode=0o700,exist_ok=True)
+    if directory.is_symlink() or directory.stat().st_uid!=os.getuid() or directory.stat().st_mode & 0o077:
+        raise RuntimeError('Unsafe MC navigation directory')
+    path=directory/pid
+    temporary=directory/f'{pid}.{os.getpid()}'
+    with temporary.open('x') as stream:stream.write(str(point)+'\n')
+    temporary.chmod(0o600);temporary.replace(path)
+
+
 def run_action(config,action,panel,file,dialog=None,runner=cli):
     dialog=dialog or Dialog();point=Path(config['mountpoint']).expanduser().resolve()
     state=Path(os.environ.get('XDG_STATE_HOME',Path.home()/'.local/state'))/'mcbinder/mc'
     info=session_info(point) if os.path.ismount(point) else None
     values=parameters(config,info);target=f'D{values["drive"]}'
     if action=='open':
-        if info:print('MCBinder ist bereits eingebunden: '+str(point));return 0
+        if info:
+            request_navigation(point)
+            print('MCBinder ist bereits eingebunden: '+str(point));return 0
         values['write']=dialog.choose('Zugriff auf '+target,[('ro','Nur lesen'),('rw','Lesen und Schreiben')])=='rw'
         remount(point,values,state)
-        print('Eingebunden: '+str(point)+'\nIm MC-Panel eingeben: cd '+str(point));return 0
+        request_navigation(point)
+        print('Eingebunden: '+str(point));return 0
     if action=='close':
         if info:unmount(point,info)
         print('MCBinder ausgehaengt.');return 0

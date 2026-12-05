@@ -10,6 +10,13 @@ Das ergaenzt `~/.config/mc/menu` und legt eine private Konfiguration unter
 `~/.config/mcbinder/mc.json` an. Andere Menueeintraege, insbesondere JoyMC,
 bleiben erhalten. Die bisherigen Dateien werden lokal gesichert. Root ist
 nicht erforderlich, und der Installer startet keinen Mount oder Diskettenzugriff.
+Fuer den automatischen Panelwechsel ergaenzt der Installer ausserdem einen
+markierten Block in `~/.bashrc`. Dieser aktiviert sich ausschliesslich in der
+Bash-Untershell von MC; vorhandene USR1-Traps werden nicht ersetzt.
+**MC nach der Installation einmal beenden und neu starten.** Danach oeffnet
+„Laufwerk mounten“ den Mount direkt im gerade aktiven linken oder rechten Panel,
+auch wenn das Laufwerk bereits eingebunden ist. Das andere Panel bleibt erhalten.
+
 `whiptail` wird fuer die Dialoge benoetigt (`sudo apt install whiptail`).
 
 Im MC mit **F2** aufrufen:
@@ -24,9 +31,10 @@ Im MC mit **F2** aufrufen:
 - **Laufwerksstatus:** vier SIO-Statusbytes lesen.
 - **Dateikopie abbrechen:** fordert einen Abbruch am sicheren Kontrollpunkt an.
 
-Nach dem Mounten im gewuenschten MC-Panel `cd /tmp/mcbinder-mnt` eingeben
-(bei abweichendem Mountpunkt diesen verwenden). Mit Tab zum Notebook-Panel
-wechseln; Dateien lassen sich dann wie gewohnt mit F5/F6 kopieren/verschieben.
+Mit Tab zum Notebook-Panel wechseln; Dateien lassen sich wie gewohnt mit
+F5/F6 kopieren/verschieben. Der automatische Wechsel benoetigt MC mit aktivierter
+Bash-Untershell (Standard bei `SHELL=/bin/bash mc`). Ohne Untershell oder mit einer
+anderen Shell bleibt der manuelle Weg `cd /tmp/mcbinder-mnt` verfuegbar.
 
 Die Tasten werden anhand des vorhandenen Menues gewaehlt; der Installer zeigt
 sie an. Es werden keine vorhandenen Tasten ueberschrieben.
@@ -55,7 +63,7 @@ verwenden. Der Drucker-IPP-Dienst muss fuer Lotharek-Diskettenzugriff gestoppt s
 python3 tools/install_mc_menu.py --remove --install
 ```
 
-Entfernt nur den MCBinder-Menueblock; die private Konfiguration und Sicherungen
+Entfernt den MCBinder-Menueblock und dessen Bash-Anbindung; die private Konfiguration und Sicherungen
 bleiben erhalten. Fuer einen reinen ATR-Test kann beim Installieren
 `--image /absoluter/pfad/test.atr` angegeben werden; dann betreffen alle Aktionen
 nur diese Datei und oeffnen kein USB-Geraet. Zum Wechsel zur Hardware den

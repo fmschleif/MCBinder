@@ -53,7 +53,8 @@ python3 tools/install_mc_menu.py --install --mountpoint /tmp/mcbinder-mnt --driv
 
 Ergaenzt Laufwerk mounten/aushaengen, ATR-Sicherung, Vergleich,
 Rueckschreiben und Quick-/Vollformatierung. Bestehende Menueeintraege bleiben
-erhalten. [Bedienung und Entfernen](docs/MC_F2.md).
+erhalten. MC danach einmal neu starten: Mounten oeffnet das aktive Panel
+(Bash-Untershell erforderlich). [Bedienung und Entfernen](docs/MC_F2.md).
 
 ## Ohne Hardware ausprobieren
 

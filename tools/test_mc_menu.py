@@ -40,7 +40,8 @@ def main():
         image=base/'disk.atr'
         subprocess.run([sys.executable,str(ROOT/'tools/create_demo.py'),str(image)],check=True)
         config=dict(version=1,mountpoint=str(point),drive=1,image=str(image),serial=None)
-        env=dict(os.environ,TERM='xterm-256color',XDG_CONFIG_HOME=str(base/'config'),XDG_STATE_HOME=str(base/'state'),XDG_CACHE_HOME=str(base/'cache'),XDG_DATA_HOME=str(base/'data'))
+        (base/'.bashrc').write_text('source '+str(ROOT/'tools/mc_navigation.bash')+'\n')
+        env=dict(os.environ,HOME=str(base),SHELL='/bin/bash',TERM='xterm-256color',XDG_CONFIG_HOME=str(base/'config'),XDG_STATE_HOME=str(base/'state'),XDG_CACHE_HOME=str(base/'cache'),XDG_DATA_HOME=str(base/'data'))
         configpath=base/'config/mcbinder/mc.json';configpath.parent.mkdir(parents=True);configpath.write_text(json.dumps(config))
         menu=base/'config/mc/menu';menu.parent.mkdir(parents=True)
         text,keys=render('Z  Existing entry\n    true\n',ROOT,configpath,point);menu.write_text(text)
@@ -51,8 +52,11 @@ def main():
         try:
             wait_output(master,proc,b'LOCAL.TXT')
             os.write(master,b'\x1bOQ');wait_output(master,proc,b'MCBinder:')
-            os.write(master,keys['open'].encode());wait_output(master,proc,b'MCBinder ist bereits eingebunden');time.sleep(1)
-            os.write(master,('cd '+str(point)+'\n').encode());wait_output(master,proc,b'HELLO')
+            os.write(master,keys['open'].encode());wait_output(master,proc,b'HELLO')
+            # Switch to the opposite panel and invoke the same F2 action there.
+            os.write(master,b'\t');time.sleep(.3)
+            os.write(master,b'\x1bOQ');wait_output(master,proc,b'MCBinder:')
+            os.write(master,keys['open'].encode());wait_output(master,proc,b'HELLO')
             os.write(master,b'\x1b[21~');proc.wait(timeout=10);assert proc.returncode==0
             # A disk-image action must unmount the same session and restore it.
             info=session_info(point)
@@ -67,7 +71,7 @@ def main():
             assert session_info(point)['options']['write']==info['options']['write']
             assert (point/'HELLO.TXT').read_bytes()==b'JoyMC FUSE demo disk.\n'
             (ROOT/'reports').mkdir(exist_ok=True)
-            (ROOT/'reports/mc-f2.json').write_text(json.dumps(dict(passed=True,hardware=False,cases=['F2 menu displayed','MC command line opens actual FUSE disk panel','backup unmount/handoff/remount','original read-only mode preserved','existing menu entry retained']),indent=2)+'\n')
+            (ROOT/'reports/mc-f2.json').write_text(json.dumps(dict(passed=True,hardware=False,cases=['F2 menu displayed','F2 automatically opens either active panel','backup unmount/handoff/remount','original read-only mode preserved','existing menu entry retained']),indent=2)+'\n')
             print('PASS: actual MC F2 navigation; ATR backup handoff/remount; read-only preserved.',flush=True)
         finally:
             if proc.poll() is None:os.killpg(proc.pid,signal.SIGTERM);proc.wait(timeout=5)

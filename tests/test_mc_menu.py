@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 from tools.install_mc_menu import render,without_block,START,END
-from tools.mc_actions import run_action,Cancelled,local_path
+from tools.mc_actions import run_action,Cancelled,local_path,request_navigation
 from test_direct import fixture
 
 
@@ -15,6 +15,15 @@ class Answers:
 
 
 class MenuTests(unittest.TestCase):
+    def test_navigation_request_is_scoped_to_subshell_and_private(self):
+        with tempfile.TemporaryDirectory() as td:
+            with patch.dict('os.environ',{'XDG_RUNTIME_DIR':td,'MCBINDER_MC_NAV_PID':'12345'}):
+                request_navigation(Path('/tmp/mount with spaces'))
+            import os
+            path=Path(td)/f'mcbinder-nav-{os.getuid()}'/'12345'
+            self.assertEqual(path.read_text(),'/tmp/mount with spaces\n')
+            self.assertEqual(path.stat().st_mode & 0o777,0o600)
+
     def test_preserves_other_blocks_and_idempotent(self):
         original='M  Existing entry\n    true\n# BEGIN JoyMC ATR actions\nA Other\n    true\n# END JoyMC ATR actions\n'
         text,keys=render(original,Path('/project'),Path('/config'),Path('/mount'))

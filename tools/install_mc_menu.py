@@ -32,7 +32,9 @@ def render(original,project,config,mountpoint):
         key=next((x for x in preferred+'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz' if x not in used),None)
         if key is None:raise ValueError('No free MC menu hotkey')
         keys[action]=key;used.add(key);block+=f'{key}  MCBinder: {title}\n'
-        block+=f'    {command} {action}{options}\n\n'
+        block+=f'    {command} {action}{options}'+(' || exit $?' if action=='open' else '')+'\n'
+        if action=='open':block+='    if [ "${MCBINDER_MC_NAV_PID:-}" = "$PPID" ]; then kill -USR1 "$PPID"; fi\n'
+        block+='\n'
     return base.rstrip()+'\n\n'+block+END+'\n',keys
 
 
@@ -49,7 +51,7 @@ def install_file(path,data,private=False):
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--install',action='store_true');p.add_argument('--remove',action='store_true')
+    p.add_argument('--bashrc',type=Path,default=Path.home()/'.bashrc');p.add_argument('--install',action='store_true');p.add_argument('--remove',action='store_true')
     p.add_argument('--menu',type=Path,default=Path.home()/'.config/mc/menu')
     p.add_argument('--config',type=Path,default=Path.home()/'.config/mcbinder/mc.json')
     p.add_argument('--mountpoint',type=Path,default=Path.home()/'.local/share/mcbinder/mnt')
@@ -60,7 +62,14 @@ def main(argv=None):
     if not original and Path('/etc/mc/mc.menu').exists():original=Path('/etc/mc/mc.menu').read_text()
     if a.remove:
         updated=without_block(original)
-        if a.install:install_file(a.menu,updated)
+        if a.install:
+            install_file(a.menu,updated)
+            bashrc=a.bashrc.expanduser()
+            if bashrc.exists():
+                content=bashrc.read_text();begin='# BEGIN MCBinder navigation';end='# END MCBinder navigation'
+                if begin in content and end in content:
+                    first=content.index(begin);last=content.index(end,first)+len(end)
+                    install_file(bashrc,content[:first]+content[last:])
         print('MCBinder menu block '+('removed' if a.install else 'removal planned')+'; other entries retained.');return 0
     updated,keys=render(original,ROOT,a.config.expanduser().absolute(),point)
     config=dict(version=1,mountpoint=str(point),drive=a.drive,serial=a.serial,image=str(a.image.expanduser().resolve()) if a.image else None)
@@ -68,6 +77,15 @@ def main(argv=None):
     if a.install:
         install_file(a.config,json.dumps(config,indent=2)+'\n',private=True)
         install_file(a.menu,updated)
+        bashrc=a.bashrc.expanduser()
+        original_bash=bashrc.read_text() if bashrc.exists() else ''
+        begin='# BEGIN MCBinder navigation';end='# END MCBinder navigation'
+        if begin in original_bash:
+            first=original_bash.index(begin);last=original_bash.index(end,first)+len(end)
+            original_bash=original_bash[:first]+original_bash[last:]
+        hook=shlex.quote(str(ROOT/'tools/mc_navigation.bash'))
+        install_file(bashrc,original_bash.rstrip()+f'\n\n{begin}\n[ -r {hook} ] && . {hook}\n{end}\n')
+        print('Restart MC once to activate automatic panel navigation.')
         print('Installed. F2 opens the menu. No mount or disk request started.')
     else:print('Plan only; add --install to write configuration and menu.')
     return 0
