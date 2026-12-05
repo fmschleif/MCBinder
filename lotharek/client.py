@@ -79,14 +79,20 @@ class DiskClient:
             self.host.failed=True
             raise RuntimeError(f'Write readback differs at sector {sector}; stop, no retry')
 
-    def write_raw_sectors_verified(self, drive, sector, blocks):
+    def write_raw_sectors(self, drive, sector, blocks, *, readback=False):
+        """Use drive write-with-verify; optional additional host readback."""
         self.require_write();blocks=[bytes(b) for b in blocks]
         if not 1<=len(blocks)<=8 or any(len(b)!=128 for b in blocks) or not 1<=sector<=sector+len(blocks)-1<=1040:
             raise ValueError('Invalid 1050 batch')
         for offset,block in enumerate(blocks):
-            try:self.write_sector_verified(drive,sector+offset,block)
+            try:
+                if readback:self.write_sector_verified(drive,sector+offset,block)
+                else:self.write_sector(drive,sector+offset,block)
             except BaseException as exc:
                 raise BatchWriteError(0x8f,offset,sector+offset) from exc
+
+    def write_raw_sectors_verified(self, drive, sector, blocks):
+        self.write_raw_sectors(drive,sector,blocks,readback=True)
 
     def write_sectors_verified(self, drive, sector, blocks):
         blocks=list(blocks)

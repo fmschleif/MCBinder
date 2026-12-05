@@ -34,7 +34,10 @@ class MenuTests(unittest.TestCase):
                 calls=[]
                 self.assertEqual(run_action(config,'verify',str(base),image.name,Answers(),runner=lambda args:calls.append(args) or 0),0)
                 self.assertEqual(calls[0][:2],['verify',str(image)])
-                self.assertEqual(run_action(config,'restore',str(base),image.name,Answers('write','D1'),runner=lambda args:0),0)
+                for choice,expected in (('no',False),('yes',True)):
+                    calls=[]
+                    self.assertEqual(run_action(config,'restore',str(base),image.name,Answers('write',choice,'D1'),runner=lambda args:calls.append(args) or 0),0)
+                    self.assertEqual('--readback' in calls[0],expected)
                 for name in ('','..','missing.atr','text.txt'):
                     with self.assertRaises(ValueError):
                         run_action(config,'verify',str(base),name,Answers(),runner=lambda args:self.fail('IO started'))

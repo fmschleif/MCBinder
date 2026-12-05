@@ -34,6 +34,11 @@ Im MC mit **F2** aufrufen:
   uebernommen; keine Pfadeingabe. Es gilt die Datei unter dem Cursor, nicht eine
   Mehrfachmarkierung mit Einfg. Vor dem Schreiben ist eine Zielbestaetigung
   wie `D1` erforderlich. Optional kann vorher physisch formatiert werden.
+  Der **zusaetzliche Ruecklesetest** ist standardmaessig **Nein**: keine weiteren
+  PC-Lesezugriffe nach dem Schreiben. Die Schreibpruefung der 1050 bleibt aktiv.
+  **Ja** liest jeden Sektor zusaetzlich zurueck und vergleicht danach die gesamte
+  Diskette; das verlaengert den Laufwerksbetrieb deutlich. Ein Vergleich kann
+  auch spaeter separat mit „ATR vergleichen“ erfolgen.
 - **Formatieren:** Dichte und Quick/Voll waehlen, dann Ziel bestaetigen.
 - **Laufwerksstatus:** vier SIO-Statusbytes lesen.
 - **Dateikopie abbrechen:** fordert einen Abbruch am sicheren Kontrollpunkt an.

@@ -117,7 +117,20 @@ Ohne `--execute` und ohne `--image` wird nur der Plan angezeigt.
 
 ATR-Abbilder werden sektorweise zurueckgeschrieben. Ein normales Kopieren
 einer ATR-Datei im MC-Panel legt dagegen nur eine Datei im DOS-Dateisystem an.
-Restore beschreibt das gesamte Medium und liest es zur Kontrolle zurueck.
+Restore beschreibt das gesamte Medium. Standardmaessig erfolgt **kein
+zusaetzliches Ruecklesen durch den PC**, um die Laufzeit und Belastung des alten
+Laufwerks zu reduzieren. Die 1050-Schreibpruefung (SIO `$57`, Write with Verify),
+SIO-Pruefsummen und Fehlerabbruch bleiben aktiv. Fuer zusaetzliches sektorweises
+Ruecklesen plus abschliessenden Gesamtvergleich `--readback` angeben:
+
+```sh
+./mcbinder restore backup.atr --drive 1 --erase D1 --execute --readback
+```
+
+Im F2-Dialog heisst die Auswahl **Zusaetzlicher Ruecklesetest**, Standard **Nein**.
+Ein spaeterer Vergleich ist separat mit `verify` bzw. F2 → ATR vergleichen moeglich.
+Diese Option betrifft ATR-Restore; FUSE-Dateioperationen und Formatierung behalten
+ihre bisherigen Pruefungen.
 
 Weitere Optionen: `--serial`, `--device`, `--early-inverted-rts`, `--log`.
 Laufwerksnummern D1 bis D8 werden unterstuetzt. SD/ED muss beim Backup explizit

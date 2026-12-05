@@ -89,7 +89,7 @@ class ImagesTests(unittest.TestCase):
             write_image(disk, 3, 'sd', blank_payload('sd'), cancel=lambda: len(disk.writes) == 2,
                         event=lambda event, **kw: events.append((event, kw)))
         self.assertEqual(disk.writes, [1, 9])
-        self.assertEqual([e[0] for e in events], ['write-start', 'write-verified']*2)
+        self.assertEqual([e[0] for e in events], ['readback-policy']+['write-start', 'write-verified']*2)
 
 class RawWriterTests(LocalVerifyTests):
     def test_raw_boot_metadata_and_last_ed_sector(self):

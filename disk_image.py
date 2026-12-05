@@ -152,7 +152,7 @@ def quick_format(client, drive, density, *, cancel=lambda: False, progress=noop,
         progress('quick-format', done, total)
 
 
-def write_image(client, drive, density, payload, *, format_first=False,
+def write_image(client, drive, density, payload, *, format_first=False, readback=True,
                 cancel=lambda: False, progress=noop, event=noop):
     if density not in COUNTS or len(payload) != COUNTS[density]*128:
         raise ValueError('invalid image geometry')
@@ -167,14 +167,16 @@ def write_image(client, drive, density, payload, *, format_first=False,
         event('format-complete')
     elif bool(status[0] & 0x80) != (density == 'ed') or status[0] & 0x20:
         raise ValueError('inserted disk density differs from ATR; select --format first')
+    event('readback-policy', enabled=readback)
     total = COUNTS[density]
     for start in range(1, total+1, 8):
         check_cancel(cancel)
         count = min(8, total-start+1)
         blocks = [payload[(n-1)*128:n*128] for n in range(start, start+count)]
         event('write-start', sector=start, count=count)
-        client.write_raw_sectors_verified(drive, start, blocks)
-        event('write-verified', sector=start, count=count)
+        if readback:client.write_raw_sectors_verified(drive, start, blocks)
+        else:client.write_raw_sectors(drive, start, blocks)
+        event('write-verified' if readback else 'write-complete', sector=start, count=count)
         progress('write', start+count-1, total)
-    verify_image(client, drive, payload, cancel=cancel, progress=progress, event=event)
+    if readback:verify_image(client, drive, payload, cancel=cancel, progress=progress, event=event)
 

@@ -21,6 +21,7 @@ def main(argv=None):
     p.add_argument('--write',action='store_true',help='Enable file writes in mount; default read-only')
     p.add_argument('--erase',help='Required destructive target, e.g. D1')
     p.add_argument('--density',choices=['sd','ed'])
+    p.add_argument('--readback',action='store_true',help='Restore: additionally reread sectors and compare the entire disk (slower)')
     p.add_argument('--format',action='store_true',help='Physically format before restore')
     p.add_argument('--quick',action='store_true',help='Initialize filesystem only, matching disk geometry required')
     p.add_argument('--name',help='Atari file name for get')
@@ -34,6 +35,7 @@ def main(argv=None):
     if a.operation in ('backup','format') and not a.density:p.error('--density sd/ed required')
     if a.operation=='get' and not a.name:p.error('get requires --name')
     if a.quick and a.operation!='format':p.error('--quick is only valid for format')
+    if a.readback and a.operation!='restore':p.error('--readback is only valid for restore; use verify for a separate comparison')
     if a.format and a.operation!='restore':p.error('--format is only valid for restore')
     destructive=a.operation in ('restore','format')
     if destructive and a.erase!=f'D{a.drive}':p.error(f'Explicit target required: --erase D{a.drive}')
@@ -63,7 +65,9 @@ def main(argv=None):
             data=read_image(client,a.drive,a.density)
             with a.path.open('xb') as f:f.write(encode_atr(data));f.flush();os.fsync(f.fileno())
         elif a.operation=='verify':verify_image(client,a.drive,source[1])
-        elif a.operation=='restore':write_image(client,a.drive,*source,format_first=a.format)
+        elif a.operation=='restore':
+            print('ATR readback: '+('enabled' if a.readback else 'off; drive write-with-verify remains enabled'),flush=True)
+            write_image(client,a.drive,*source,format_first=a.format,readback=a.readback)
         elif a.operation=='format':
             if a.quick:quick_format(client,a.drive,a.density)
             else:write_image(client,a.drive,a.density,blank_payload(a.density),format_first=True)

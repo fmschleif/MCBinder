@@ -172,6 +172,9 @@ def run_action(config,action,panel,file,dialog=None,runner=cli):
         mode=dialog.choose(source.name+' auf '+target,[('write','Rueckschreiben bei passender Dichte'),('format','Vorher physisch formatieren')])
         if mode=='format':args+=['--format']
         elif mode!='write':raise ValueError('Invalid restore mode')
+        readback=dialog.choose('Zusaetzlicher Ruecklesetest (mehr Laufwerksbetrieb)',[('no','Nein (Standard): nur Schreibpruefung der 1050'),('yes','Ja: Sektoren ruecklesen und ganze Diskette vergleichen')])
+        if readback=='yes':args+=['--readback']
+        elif readback!='no':raise ValueError('Invalid readback mode')
     if action in ('restore','format'):
         description=(source.name+' -> '+target) if source else target
         if dialog.ask(f'{description}: Diskette wird veraendert. Zum Bestaetigen genau {target} eingeben')!=target:raise Cancelled()
