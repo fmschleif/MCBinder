@@ -1,0 +1,22 @@
+name: Build and tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libusb-1.0-0-dev libftdi1-2 zlib1g-dev python3-venv python3-serial
+          python3 -m venv --system-site-packages .venv
+          .venv/bin/pip install -r requirements-dev.txt
+      - name: Build ATASM
+        run: |
+          git clone https://github.com/CycoPH/atasm.git /tmp/atasm
+          git -C /tmp/atasm checkout dc6e3e3f3d159967ddeef425595b34edab4a3e3e
+          make -C /tmp/atasm/src
+      - name: Build helper, all XEX programs, and run tests
+        run: make check PYTHON=.venv/bin/python ATASM=/tmp/atasm/src/atasm
