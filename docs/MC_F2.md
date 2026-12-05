@@ -29,8 +29,10 @@ Im MC mit **F2** aufrufen:
   eine normale 1050 unterstuetzt am Schalter D1 bis D4.
 - **Laufwerk aushaengen:** schliesst den Mount.
 - **Diskette als ATR sichern:** SD/ED waehlen und Ausgabedatei angeben.
-- **ATR vergleichen / schreiben:** ATR auf dem Notebook markieren; Dateipfad
-  wird im Dialog vorgeschlagen. Vor dem Schreiben ist eine Zielbestaetigung
+- **ATR vergleichen / schreiben:** Cursor im aktiven Notebook-Panel auf die
+  gewuenschte `.atr` setzen, dann F2 und die Aktion waehlen. Die Datei wird direkt
+  uebernommen; keine Pfadeingabe. Es gilt die Datei unter dem Cursor, nicht eine
+  Mehrfachmarkierung mit Einfg. Vor dem Schreiben ist eine Zielbestaetigung
   wie `D1` erforderlich. Optional kann vorher physisch formatiert werden.
 - **Formatieren:** Dichte und Quick/Voll waehlen, dann Ziel bestaetigen.
 - **Laufwerksstatus:** vier SIO-Statusbytes lesen.

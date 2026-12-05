@@ -146,8 +146,12 @@ def run_action(config,action,panel,file,dialog=None,runner=cli):
     panel=local_path(panel,point)
     args=[action];source=None
     if action in ('restore','verify'):
-        candidate=panel/file if file and file!='..' else panel/'diskette.atr'
-        source=local_path(dialog.ask('ATR-Datei fuer '+target,str(candidate)),point)
+        if not file or file=='..':
+            raise ValueError('Im aktiven Notebook-Panel zuerst eine ATR-Datei mit dem Cursor auswaehlen')
+        source=local_path(panel/file,point)
+        if source.suffix.lower()!='.atr' or not source.is_file():
+            raise ValueError('Die Datei unter dem Cursor muss eine ATR-Datei auf dem Notebook sein')
+        print('Ausgewaehlte ATR: '+str(source))
         from disk_image import decode_atr
         if source.stat().st_size not in (92176,133136):raise ValueError('ATR muss ein SD- oder ED-Abbild fuer die 1050 sein')
         decode_atr(source.read_bytes())
@@ -165,11 +169,12 @@ def run_action(config,action,panel,file,dialog=None,runner=cli):
         if mode=='quick':args+=['--quick']
         elif mode!='full':raise ValueError('Invalid format mode')
     if action=='restore':
-        mode=dialog.choose('ATR auf '+target,[('write','Rueckschreiben bei passender Dichte'),('format','Vorher physisch formatieren')])
+        mode=dialog.choose(source.name+' auf '+target,[('write','Rueckschreiben bei passender Dichte'),('format','Vorher physisch formatieren')])
         if mode=='format':args+=['--format']
         elif mode!='write':raise ValueError('Invalid restore mode')
     if action in ('restore','format'):
-        if dialog.ask(f'{target} wird veraendert. Zum Bestaetigen genau {target} eingeben')!=target:raise Cancelled()
+        description=(source.name+' -> '+target) if source else target
+        if dialog.ask(f'{description}: Diskette wird veraendert. Zum Bestaetigen genau {target} eingeben')!=target:raise Cancelled()
         args+=['--erase',target]
     args+=disk_arguments(values)
     state.mkdir(parents=True,exist_ok=True,mode=0o700)

@@ -26,6 +26,19 @@ class MenuTests(unittest.TestCase):
             self.assertEqual(attach.call_args.args[1]['drive'],8)
             self.assertFalse(attach.call_args.args[1]['write'])
 
+    def test_selected_atr_with_spaces_is_used_without_path_prompt(self):
+        with tempfile.TemporaryDirectory() as td:
+            base=Path(td);image=base/'My disk.ATR';fixture(image)
+            config=dict(mountpoint=str(base/'mnt'),drive=1,image='disk.atr')
+            with patch('tools.mc_actions.os.path.ismount',return_value=False),patch.dict('os.environ',{'XDG_STATE_HOME':str(base/'state')}):
+                calls=[]
+                self.assertEqual(run_action(config,'verify',str(base),image.name,Answers(),runner=lambda args:calls.append(args) or 0),0)
+                self.assertEqual(calls[0][:2],['verify',str(image)])
+                self.assertEqual(run_action(config,'restore',str(base),image.name,Answers('write','D1'),runner=lambda args:0),0)
+                for name in ('','..','missing.atr','text.txt'):
+                    with self.assertRaises(ValueError):
+                        run_action(config,'verify',str(base),name,Answers(),runner=lambda args:self.fail('IO started'))
+
     def test_navigation_request_is_scoped_to_subshell_and_private(self):
         with tempfile.TemporaryDirectory() as td:
             with patch.dict('os.environ',{'XDG_RUNTIME_DIR':td,'MCBINDER_MC_NAV_PID':'12345'}):
@@ -83,5 +96,5 @@ class MenuTests(unittest.TestCase):
                 output=base/'saved.atr'
                 self.assertEqual(run_action(config,'backup',str(base),'',Answers('sd',str(output))),0)
                 self.assertEqual(output.read_bytes(),image.read_bytes())
-                self.assertEqual(run_action(config,'verify',str(base),'',Answers(str(output))),0)
+                self.assertEqual(run_action(config,'verify',str(base),output.name,Answers()),0)
             with self.assertRaises(ValueError):local_path(base/'mount'/'inside.atr',base/'mount')
