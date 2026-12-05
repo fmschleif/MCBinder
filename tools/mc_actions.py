@@ -121,13 +121,20 @@ def run_action(config,action,panel,file,dialog=None,runner=cli):
     info=session_info(point) if os.path.ismount(point) else None
     values=parameters(config,info);target=f'D{values["drive"]}'
     if action=='open':
+        current=int(values['drive'])
+        drives=[current]+[d for d in range(1,9) if d!=current]
+        selected=dialog.choose('Laufwerk auswaehlen'+(f' (aktuell D{current} eingebunden)' if info else ''),[(str(d),f'D{d}') for d in drives])
+        if selected not in [str(d) for d in range(1,9)]:raise ValueError('Invalid drive')
+        values['drive']=int(selected);target=f'D{selected}'
+        if info and values['drive']!=current:
+            unmount(point,info);info=None
         if info:
             request_navigation(point)
-            print('MCBinder ist bereits eingebunden: '+str(point));return 0
+            print(target+' ist bereits eingebunden: '+str(point));return 0
         values['write']=dialog.choose('Zugriff auf '+target,[('ro','Nur lesen'),('rw','Lesen und Schreiben')])=='rw'
         remount(point,values,state)
         request_navigation(point)
-        print('Eingebunden: '+str(point));return 0
+        print(target+' eingebunden: '+str(point));return 0
     if action=='close':
         if info:unmount(point,info)
         print('MCBinder ausgehaengt.');return 0

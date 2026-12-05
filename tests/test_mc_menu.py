@@ -15,6 +15,17 @@ class Answers:
 
 
 class MenuTests(unittest.TestCase):
+    def test_open_selects_drive_and_reuses_only_same_drive(self):
+        config=dict(mountpoint='/tmp/test-mcbinder',drive=1,image='disk.atr')
+        info=dict(options=dict(drive=1,image='disk.atr',write=False))
+        with patch('tools.mc_actions.os.path.ismount',return_value=True),patch('tools.mc_actions.session_info',return_value=info),patch('tools.mc_actions.unmount') as detach,patch('tools.mc_actions.remount') as attach,patch('tools.mc_actions.request_navigation'):
+            run_action(config,'open','/tmp','',Answers('1'))
+            detach.assert_not_called();attach.assert_not_called()
+            run_action(config,'open','/tmp','',Answers('8','ro'))
+            detach.assert_called_once()
+            self.assertEqual(attach.call_args.args[1]['drive'],8)
+            self.assertFalse(attach.call_args.args[1]['write'])
+
     def test_navigation_request_is_scoped_to_subshell_and_private(self):
         with tempfile.TemporaryDirectory() as td:
             with patch.dict('os.environ',{'XDG_RUNTIME_DIR':td,'MCBINDER_MC_NAV_PID':'12345'}):

@@ -1,4 +1,6 @@
 """Owner-only local cancellation channel, independent of blocked MC keyboard input."""
+import errno
+import fcntl
 import hashlib
 import json
 import os
@@ -30,8 +32,26 @@ class CopyControl:
         self.active = False
         self.stopping = threading.Event()
         self.socket = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-        # Unique mounted path; refuse stale endpoints rather than unlinking another server.
-        self.socket.bind(str(self.path))
+        # Serialize startup and hold ownership until the endpoint is removed.
+        self.owner_lock = self.path.with_suffix('.lock').open('a')
+        try:
+            fcntl.flock(self.owner_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            if self.path.exists():
+                if not stat.S_ISSOCK(self.path.lstat().st_mode):
+                    raise RuntimeError('Invalid mount control endpoint')
+                with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as probe:
+                    probe.settimeout(1)
+                    try: probe.connect(str(self.path))
+                    except OSError as exc:
+                        if exc.errno not in (errno.ECONNREFUSED, errno.ENOENT): raise
+                    else: raise RuntimeError('Mount control session is still active')
+                if os.path.ismount(mountpoint):
+                    raise RuntimeError('Mount is still active; unmount before recovery')
+                self.path.unlink(missing_ok=True)
+            self.socket.bind(str(self.path))
+        except BaseException:
+            self.socket.close(); self.owner_lock.close()
+            raise
         self.socket.listen(4)
         self.socket.settimeout(.2)
         self.thread = threading.Thread(target=self.serve, daemon=True)
@@ -80,3 +100,4 @@ class CopyControl:
         self.socket.close()
         self.thread.join(timeout=2)
         self.path.unlink(missing_ok=True)
+        self.owner_lock.close()

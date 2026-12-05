@@ -21,7 +21,12 @@ auch wenn das Laufwerk bereits eingebunden ist. Das andere Panel bleibt erhalten
 
 Im MC mit **F2** aufrufen:
 
-- **Laufwerk mounten:** zwischen nur lesen und lesen/schreiben waehlen.
+- **Laufwerk mounten:** D1 bis D8 waehlen, danach nur lesen oder lesen/schreiben.
+  Ein aktiver Mount zeigt seine tatsaechliche Laufwerksnummer. Dasselbe Laufwerk
+  wird direkt geoeffnet; fuer ein anderes wird der bisherige Mount ausgehaengt.
+  Dazu zuerst das Notebook-Panel aktivieren und Kopien/Editoren schliessen.
+  Die Auswahl aendert die angesprochene SIO-Adresse, nicht die Nummer am Geraet;
+  eine normale 1050 unterstuetzt am Schalter D1 bis D4.
 - **Laufwerk aushaengen:** schliesst den Mount.
 - **Diskette als ATR sichern:** SD/ED waehlen und Ausgabedatei angeben.
 - **ATR vergleichen / schreiben:** ATR auf dem Notebook markieren; Dateipfad
@@ -50,6 +55,8 @@ Mount schliesst. Sie arbeitet dann exklusiv am Laufwerk und stellt den Mount
 nach Erfolg mit dessen urspruenglichem Schreibmodus wieder her. Nach einem
 Uebertragungsfehler bleibt er geschlossen; Diskette/Protokoll pruefen und neu
 mounten. Es gibt keine automatische Wiederholung eines Schreibauftrags.
+Verwaiste Steuer-Sockets nach einem abgebrochenen Prozess werden beim naechsten
+Mount automatisch erkannt und entfernt. Aktive Sitzungen werden nicht entfernt.
 Protokolle liegen unter `~/.local/state/mcbinder/mc`.
 
 Der F2-Mount bleibt aktiv, bis **Laufwerk aushaengen** gewaehlt wird. Das ist

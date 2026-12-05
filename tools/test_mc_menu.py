@@ -20,7 +20,7 @@ from tools.mc_actions import run_action,session_info,unmount
 
 
 class Answer:
-    def choose(self,*args):return 'ro'
+    def choose(self,prompt,*args):return '1' if prompt.startswith('Laufwerk') else 'ro'
 
 
 def wait_output(master,proc,needle,timeout=20):
@@ -52,11 +52,11 @@ def main():
         try:
             wait_output(master,proc,b'LOCAL.TXT')
             os.write(master,b'\x1bOQ');wait_output(master,proc,b'MCBinder:')
-            os.write(master,keys['open'].encode());wait_output(master,proc,b'HELLO')
+            os.write(master,keys['open'].encode());wait_output(master,proc,b'Laufwerk auswaehlen');os.write(master,b'\r');wait_output(master,proc,b'HELLO')
             # Switch to the opposite panel and invoke the same F2 action there.
             os.write(master,b'\t');time.sleep(.3)
             os.write(master,b'\x1bOQ');wait_output(master,proc,b'MCBinder:')
-            os.write(master,keys['open'].encode());wait_output(master,proc,b'HELLO')
+            os.write(master,keys['open'].encode());wait_output(master,proc,b'Laufwerk auswaehlen');os.write(master,b'\r');wait_output(master,proc,b'HELLO')
             os.write(master,b'\x1b[21~');proc.wait(timeout=10);assert proc.returncode==0
             # A disk-image action must unmount the same session and restore it.
             info=session_info(point)
